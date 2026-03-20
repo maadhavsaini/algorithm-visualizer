@@ -242,6 +242,11 @@ function stalinSort() {
   playSound(); // 🔊 finish
 }
 
+function testSound() {
+  completeSound.currentTime = 0;
+  completeSound.play();
+}
+
 /* ---------------- EXPORT ---------------- */
 window.generateArray = generateArray;
 window.bubbleSort = bubbleSort;
