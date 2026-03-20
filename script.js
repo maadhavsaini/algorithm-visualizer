@@ -2,7 +2,23 @@ let array = [];
 let isSorting = false;
 let stopSorting = false;
 
-// Generate random array
+/* ---------------- AUDIO ---------------- */
+const completeSound = new Audio("complete.mp3");
+
+// unlock audio on first click (fixes browser blocking)
+document.addEventListener("click", () => {
+  completeSound.play().then(() => {
+    completeSound.pause();
+    completeSound.currentTime = 0;
+  }).catch(() => {});
+}, { once: true });
+
+function playSound() {
+  completeSound.currentTime = 0;
+  completeSound.play().catch(() => {});
+}
+
+/* ---------------- ARRAY ---------------- */
 function generateArray() {
   if (isSorting) return;
 
@@ -12,10 +28,11 @@ function generateArray() {
     array.push(Math.floor(Math.random() * 300) + 10);
   }
 
+  playSound(); // sound on generate
   render();
 }
 
-// Render bars on screen
+/* ---------------- RENDER ---------------- */
 function render() {
   const bars = document.getElementById("bars");
   bars.innerHTML = "";
@@ -28,7 +45,7 @@ function render() {
   }
 }
 
-// Delay helper
+/* ---------------- DELAY ---------------- */
 function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
@@ -48,11 +65,13 @@ async function bubbleSort() {
       if (array[j] > array[j + 1]) {
         [array[j], array[j + 1]] = [array[j + 1], array[j]];
         render();
+        playSound(); // 🔊 sound on swap
         await sleep(50);
       }
     }
   }
 
+  playSound(); // 🔊 finish sound
   isSorting = false;
 }
 
@@ -76,9 +95,11 @@ async function selectionSort() {
 
     [array[i], array[minIndex]] = [array[minIndex], array[i]];
     render();
+    playSound();
     await sleep(50);
   }
 
+  playSound(); // 🔊 finish
   isSorting = false;
 }
 
@@ -102,6 +123,7 @@ async function insertionSort() {
       j--;
 
       render();
+      playSound();
       await sleep(50);
     }
 
@@ -110,6 +132,7 @@ async function insertionSort() {
     await sleep(50);
   }
 
+  playSound(); // 🔊 finish
   isSorting = false;
 }
 
@@ -122,6 +145,7 @@ async function mergeSortWrapper() {
 
   await mergeSort(0, array.length - 1);
 
+  playSound(); // 🔊 finish
   isSorting = false;
 }
 
@@ -168,6 +192,7 @@ async function quickSortWrapper() {
 
   await quickSort(0, array.length - 1);
 
+  playSound(); // 🔊 finish
   isSorting = false;
 }
 
@@ -189,6 +214,7 @@ async function partition(low, high) {
       i++;
       [array[i], array[j]] = [array[j], array[i]];
       render();
+      playSound();
       await sleep(30);
     }
   }
@@ -213,10 +239,10 @@ function stalinSort() {
 
   array = newArray;
   render();
+  playSound(); // 🔊 finish
 }
 
-/* ---------------- IMPORTANT FIX ---------------- */
-// Makes functions accessible to HTML buttons
+/* ---------------- EXPORT ---------------- */
 window.generateArray = generateArray;
 window.bubbleSort = bubbleSort;
 window.selectionSort = selectionSort;
