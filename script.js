@@ -1,5 +1,6 @@
 let array = [];
 let isSorting = false;
+let stopSorting = false;
 
 // Generate random array
 function generateArray() {
@@ -35,10 +36,15 @@ function sleep(ms) {
 /* ---------------- BUBBLE SORT ---------------- */
 async function bubbleSort() {
   if (isSorting) return;
+
   isSorting = true;
+  stopSorting = false;
 
   for (let i = 0; i < array.length; i++) {
     for (let j = 0; j < array.length - i - 1; j++) {
+
+      if (stopSorting) return;
+
       if (array[j] > array[j + 1]) {
         [array[j], array[j + 1]] = [array[j + 1], array[j]];
         render();
@@ -53,9 +59,13 @@ async function bubbleSort() {
 /* ---------------- SELECTION SORT ---------------- */
 async function selectionSort() {
   if (isSorting) return;
+
   isSorting = true;
+  stopSorting = false;
 
   for (let i = 0; i < array.length; i++) {
+    if (stopSorting) return;
+
     let minIndex = i;
 
     for (let j = i + 1; j < array.length; j++) {
@@ -75,13 +85,19 @@ async function selectionSort() {
 /* ---------------- INSERTION SORT ---------------- */
 async function insertionSort() {
   if (isSorting) return;
+
   isSorting = true;
+  stopSorting = false;
 
   for (let i = 1; i < array.length; i++) {
+    if (stopSorting) return;
+
     let key = array[i];
     let j = i - 1;
 
     while (j >= 0 && array[j] > key) {
+      if (stopSorting) return;
+
       array[j + 1] = array[j];
       j--;
 
@@ -100,7 +116,9 @@ async function insertionSort() {
 /* ---------------- MERGE SORT ---------------- */
 async function mergeSortWrapper() {
   if (isSorting) return;
+
   isSorting = true;
+  stopSorting = false;
 
   await mergeSort(0, array.length - 1);
 
@@ -108,9 +126,9 @@ async function mergeSortWrapper() {
 }
 
 async function mergeSort(left, right) {
-  if (left >= right) return;
+  if (left >= right || stopSorting) return;
 
-  const mid = Math.floor((left + right) / 2);
+  let mid = Math.floor((left + right) / 2);
 
   await mergeSort(left, mid);
   await mergeSort(mid + 1, right);
@@ -144,7 +162,9 @@ async function merge(left, mid, right) {
 /* ---------------- QUICK SORT ---------------- */
 async function quickSortWrapper() {
   if (isSorting) return;
+
   isSorting = true;
+  stopSorting = false;
 
   await quickSort(0, array.length - 1);
 
@@ -152,7 +172,7 @@ async function quickSortWrapper() {
 }
 
 async function quickSort(low, high) {
-  if (low < high) {
+  if (low < high && !stopSorting) {
     let pi = await partition(low, high);
 
     await quickSort(low, pi - 1);
@@ -194,3 +214,13 @@ function stalinSort() {
   array = newArray;
   render();
 }
+
+/* ---------------- IMPORTANT FIX ---------------- */
+// Makes functions accessible to HTML buttons
+window.generateArray = generateArray;
+window.bubbleSort = bubbleSort;
+window.selectionSort = selectionSort;
+window.insertionSort = insertionSort;
+window.mergeSortWrapper = mergeSortWrapper;
+window.quickSortWrapper = quickSortWrapper;
+window.stalinSort = stalinSort;
