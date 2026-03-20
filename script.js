@@ -1,7 +1,10 @@
 let array = [];
+let isSorting = false;
 
 // Generate random array
 function generateArray() {
+  if (isSorting) return;
+
   array = [];
 
   for (let i = 0; i < 50; i++) {
@@ -24,27 +27,34 @@ function render() {
   }
 }
 
-// Bubble Sort with visualization
+// Delay helper
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+/* ---------------- BUBBLE SORT ---------------- */
 async function bubbleSort() {
+  if (isSorting) return;
+  isSorting = true;
+
   for (let i = 0; i < array.length; i++) {
     for (let j = 0; j < array.length - i - 1; j++) {
-
       if (array[j] > array[j + 1]) {
-        // Swap values
-        let temp = array[j];
-        array[j] = array[j + 1];
-        array[j + 1] = temp;
-
-        // Update UI
+        [array[j], array[j + 1]] = [array[j + 1], array[j]];
         render();
-
-        // Delay for visualization
-        await new Promise(resolve => setTimeout(resolve, 50));
+        await sleep(50);
       }
     }
   }
+
+  isSorting = false;
 }
+
+/* ---------------- SELECTION SORT ---------------- */
 async function selectionSort() {
+  if (isSorting) return;
+  isSorting = true;
+
   for (let i = 0; i < array.length; i++) {
     let minIndex = i;
 
@@ -54,15 +64,19 @@ async function selectionSort() {
       }
     }
 
-    let temp = array[i];
-    array[i] = array[minIndex];
-    array[minIndex] = temp;
-
+    [array[i], array[minIndex]] = [array[minIndex], array[i]];
     render();
-    await new Promise(resolve => setTimeout(resolve, 50));
+    await sleep(50);
   }
+
+  isSorting = false;
 }
+
+/* ---------------- INSERTION SORT ---------------- */
 async function insertionSort() {
+  if (isSorting) return;
+  isSorting = true;
+
   for (let i = 1; i < array.length; i++) {
     let key = array[i];
     let j = i - 1;
@@ -72,48 +86,71 @@ async function insertionSort() {
       j--;
 
       render();
-      await new Promise(resolve => setTimeout(resolve, 50));
+      await sleep(50);
     }
 
     array[j + 1] = key;
     render();
+    await sleep(50);
   }
+
+  isSorting = false;
 }
+
+/* ---------------- MERGE SORT ---------------- */
 async function mergeSortWrapper() {
-  array = await mergeSort(array);
-  render();
-}
-async function mergeSort(arr) {
-  if (arr.length <= 1) return arr;
+  if (isSorting) return;
+  isSorting = true;
 
-  let mid = Math.floor(arr.length / 2);
-  let left = await mergeSort(arr.slice(0, mid));
-  let right = await mergeSort(arr.slice(mid));
+  await mergeSort(0, array.length - 1);
 
-  return await merge(left, right);
+  isSorting = false;
 }
 
-async function merge(left, right) {
-  let result = [];
+async function mergeSort(left, right) {
+  if (left >= right) return;
 
-  while (left.length && right.length) {
-    if (left[0] < right[0]) {
-      result.push(left.shift());
+  const mid = Math.floor((left + right) / 2);
+
+  await mergeSort(left, mid);
+  await mergeSort(mid + 1, right);
+
+  await merge(left, mid, right);
+}
+
+async function merge(left, mid, right) {
+  let temp = [];
+  let i = left;
+  let j = mid + 1;
+
+  while (i <= mid && j <= right) {
+    if (array[i] <= array[j]) {
+      temp.push(array[i++]);
     } else {
-      result.push(right.shift());
+      temp.push(array[j++]);
     }
-
-    array = result.concat(left, right);
-    render();
-    await new Promise(resolve => setTimeout(resolve, 50));
   }
 
-  return result.concat(left, right);
+  while (i <= mid) temp.push(array[i++]);
+  while (j <= right) temp.push(array[j++]);
+
+  for (let k = 0; k < temp.length; k++) {
+    array[left + k] = temp[k];
+    render();
+    await sleep(30);
+  }
 }
+
+/* ---------------- QUICK SORT ---------------- */
 async function quickSortWrapper() {
+  if (isSorting) return;
+  isSorting = true;
+
   await quickSort(0, array.length - 1);
-  render();
+
+  isSorting = false;
 }
+
 async function quickSort(low, high) {
   if (low < high) {
     let pi = await partition(low, high);
@@ -130,25 +167,28 @@ async function partition(low, high) {
   for (let j = low; j < high; j++) {
     if (array[j] < pivot) {
       i++;
-
       [array[i], array[j]] = [array[j], array[i]];
       render();
-      await new Promise(resolve => setTimeout(resolve, 50));
+      await sleep(30);
     }
   }
 
   [array[i + 1], array[high]] = [array[high], array[i + 1]];
   render();
+
   return i + 1;
 }
+
+/* ---------------- STALIN SORT ---------------- */
 function stalinSort() {
+  if (isSorting) return;
+
   let newArray = [array[0]];
 
   for (let i = 1; i < array.length; i++) {
     if (array[i] >= newArray[newArray.length - 1]) {
       newArray.push(array[i]);
     }
-    // else: element is "removed"
   }
 
   array = newArray;
